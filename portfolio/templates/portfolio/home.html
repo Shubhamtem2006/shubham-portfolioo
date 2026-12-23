@@ -1,0 +1,147 @@
+{% extends "portfolio/base.html" %}
+{% load static %}
+{% block content %}
+{% if not profile %}
+<section class="wrap" style="padding-top:140px"><h1>Almost there</h1><p class="muted">Run <code>python manage.py seed_data</code> or add a Profile in <a href="/admin/">Django Admin</a>.</p></section>
+{% else %}
+
+<section id="home" class="hero wrap">
+  <div class="hero-text">
+    <p class="muted">Hi There,</p>
+    <h1>I'm {{ profile.name }}</h1>
+    <h2>{{ profile.headline }}</h2>
+    <p class="lead">{{ profile.intro }}</p>
+    <div class="btns">
+      <a class="btn" href="#about">About Me</a>
+      {% if profile.resume %}<a class="btn ghost" href="{{ profile.resume.url }}" download><i class="fa-solid fa-download"></i> Download Resume</a>{% endif %}
+    </div>
+    {% include "portfolio/_socials.html" %}
+  </div>
+  <div class="hero-photo">
+    {% if profile.photo %}<img src="{{ profile.photo.url }}" alt="{{ profile.name }}">{% else %}<div class="ph"><i class="fa-solid fa-user"></i></div>{% endif %}
+  </div>
+</section>
+<section class="wrap stats">
+  <div><b>{{ stats.projects }}</b><span>Projects</span></div>
+  <div><b>{{ stats.skills }}</b><span>Skills</span></div>
+  <div><b>{{ stats.certs }}</b><span>Certificates</span></div>
+  <div><b>{{ stats.visitors }}</b><span>Happy Visitors</span></div>
+</section>
+
+<section id="about" class="wrap split">
+  <div>
+    <h2 class="title">About Me</h2>
+    <p class="lead">{{ profile.bio }}</p>
+    <ul class="details">
+      <li><b>Name</b>{{ profile.name }}</li>
+      <li><b>Email</b>{{ profile.email }}</li>
+      <li><b>Location</b>{{ profile.location }}</li>
+      <li><b>Languages</b>{{ profile.languages }}</li>
+    </ul>
+  </div>
+  <div class="about-img">{% if profile.about_image %}<img src="{{ profile.about_image.url }}" alt="About {{ profile.name }}">{% else %}<div class="ph"><i class="fa-solid fa-laptop-code"></i></div>{% endif %}</div>
+</section>
+
+<section id="skills" class="wrap">
+  <h2 class="title">Skills</h2>
+  <div class="grid skills">
+    {% for s in skills %}
+    <div class="card skill">
+      <div class="row"><i class="{{ s.icon }}"></i><b>{{ s.name }}</b><span>{{ s.percent }}%</span></div>
+      <div class="bar" role="progressbar" aria-valuenow="{{ s.percent }}" aria-valuemin="0" aria-valuemax="100"><i style="width:{{ s.percent }}%"></i></div>
+    </div>{% endfor %}
+  </div>
+</section>
+
+<section id="projects" class="wrap">
+  <h2 class="title">Projects</h2>
+  <div class="grid projects">
+    {% for p in projects %}
+    <article class="card project {% if forloop.counter > 3 %}extra{% endif %}">
+      <div class="thumb">{% if p.thumbnail %}<img src="{{ p.thumbnail.url }}" alt="{{ p.title }}" loading="lazy">{% else %}<i class="fa-solid fa-window-maximize"></i>{% endif %}</div>
+      <h3>{{ p.title }}</h3><p class="muted">{{ p.description }}</p>
+      {% if p.tech %}<p class="tech">{{ p.tech }}</p>{% endif %}
+      <div class="btns">
+        {% if p.live_url %}<a class="btn sm" href="{{ p.live_url }}" target="_blank" rel="noopener">Live Demo</a>{% endif %}
+        {% if p.github_url %}<a class="btn sm ghost" href="{{ p.github_url }}" target="_blank" rel="noopener">GitHub</a>{% endif %}
+      </div>
+    </article>{% empty %}<p class="muted">Add projects in Django Admin.</p>{% endfor %}
+  </div>
+  {% if projects|length > 3 %}<p class="center"><button class="btn ghost" id="moreProjects">View All Projects</button></p>{% endif %}
+</section>
+
+<section id="education" class="wrap">
+  <h2 class="title">Education</h2>
+  <div class="grid two">{% for e in education %}
+    <div class="card"><span class="chip">{{ e.years }}</span><h3>{{ e.degree }}</h3><p class="green">{{ e.institute }}</p><p class="muted">{{ e.details }}</p></div>{% endfor %}</div>
+</section>
+
+<section id="experience" class="wrap">
+  <h2 class="title">Experience</h2>
+  <div class="timeline">{% for e in experience %}
+    <div class="card t-item"><span class="chip">{{ e.period }}</span><h3>{{ e.role }}</h3><p class="green">{{ e.company }}</p><p class="muted">{{ e.details }}</p></div>{% endfor %}</div>
+  <h2 class="title sub">My Journey</h2>
+  <div class="journey">{% for m in milestones %}<div class="mile"><i></i><b>{{ m.year }}</b><span>{{ m.title }}</span></div>{% endfor %}</div>
+</section>
+
+<section id="certificates" class="wrap">
+  <h2 class="title">Certificates</h2>
+  <div class="grid three">{% for c in certs %}
+    <div class="card cert"><i class="fa-solid fa-award"></i><h3>{{ c.title }}</h3><p class="muted">{{ c.issuer }}{% if c.year %}, {{ c.year }}{% endif %}</p></div>{% endfor %}</div>
+  <h2 class="title sub">What I Do</h2>
+  <div class="grid four">{% for s in services %}
+    <div class="card service"><i class="{{ s.icon }}"></i><h3>{{ s.title }}</h3><p class="muted">{{ s.description }}</p></div>{% endfor %}</div>
+</section>
+
+<section id="testimonials" class="wrap">
+  <h2 class="title">What People Say</h2>
+  <div class="grid three">{% for t in testimonials %}
+    <div class="card testi">
+      <div class="who">{% if t.avatar %}<img src="{{ t.avatar.url }}" alt="{{ t.name }}">{% else %}<span class="av">{{ t.name|first }}</span>{% endif %}
+        <div><b>{{ t.name }}</b><small class="muted">{{ t.role }}</small></div></div>
+      <p class="muted">{{ t.feedback }}</p><div class="stars" aria-label="{{ t.rating }} out of 5">{{ t.stars }}</div>
+    </div>{% endfor %}</div>
+</section>
+
+<section id="contact" class="wrap">
+  <h2 class="title">Contact</h2>
+  {% for m in messages %}<div class="alert {{ m.tags }}" role="status">{{ m }}</div>{% endfor %}
+  <div class="split">
+    <form class="card form" method="post" action="{% url 'contact' %}">{% csrf_token %}
+      <input name="name" placeholder="Your name" required maxlength="100">
+      <input name="email" type="email" placeholder="Email" required>
+      <input name="phone" placeholder="Phone (optional)" maxlength="30">
+      <textarea name="message" rows="5" placeholder="Message" required></textarea>
+      <button class="btn" type="submit">Send Message</button>
+    </form>
+    <div class="card info">
+      <p><i class="fa-solid fa-envelope"></i> {{ profile.email }}</p>
+      <p><i class="fa-solid fa-phone"></i> {{ profile.phone }}</p>
+      <p><i class="fa-solid fa-location-dot"></i> {{ profile.location }}</p>
+      {% include "portfolio/_socials.html" %}
+    </div>
+  </div>
+  <div class="cta"><h2>Let's Work Together</h2><p>Have a project in mind? Let's build it.</p><a class="btn" href="mailto:{{ profile.email }}">Email Me</a></div>
+</section>
+
+<footer class="footer"><div class="wrap fgrid">
+  <div><a class="brand" href="#home"><span>&lt;/&gt;</span> Shubham</a><p class="muted">{{ profile.headline }} based in {{ profile.location }}.</p></div>
+  <div><b>Explore</b><a href="#about">About</a><a href="#skills">Skills</a><a href="#projects">Projects</a></div>
+  <div><b>More</b><a href="#experience">Experience</a><a href="#testimonials">Testimonials</a><a href="#contact">Contact</a></div>
+  <div><b>Follow</b>{% include "portfolio/_socials.html" %}</div>
+</div><p class="copy">&copy; {% now "Y" %} {{ profile.name }}. All rights reserved.</p></footer>
+
+<!-- Floating AI chat -->
+<button id="chatFab" class="fab" aria-label="Open chat"><i class="fa-solid fa-comment-dots"></i></button>
+<section id="chat" class="chat" hidden aria-label="Chat assistant">
+  <header><div><b>Ask about {{ profile.name|truncatewords:1 }}</b><small>Portfolio assistant</small></div>
+    <span><button id="chatClear" title="Clear chat" aria-label="Clear chat"><i class="fa-solid fa-trash"></i></button>
+    <button id="chatClose" title="Close" aria-label="Close chat"><i class="fa-solid fa-xmark"></i></button></span></header>
+  <div id="chatLog" class="log" aria-live="polite"></div>
+  <div class="chips">
+    <button>Tell me about Shubham</button><button>Show his skills</button><button>How to hire him?</button>
+  </div>
+  <form id="chatForm"><input id="chatInput" placeholder="Type a message…" autocomplete="off" maxlength="500"><button class="send" aria-label="Send"><i class="fa-solid fa-paper-plane"></i></button></form>
+</section>
+{% endif %}
+{% endblock %}
